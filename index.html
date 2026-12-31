@@ -33,7 +33,7 @@ li:first-child{border:0}li b{font-variant-numeric:tabular-nums}
 .hs+.key i,.key .q{height:12px;width:12px;border:0;border-radius:3px}
 .fila{display:flex;justify-content:space-between;align-items:center;gap:12px}.fila .big{white-space:nowrap;flex:none}@media(max-width:380px){.fila .big{font-size:3.4rem}}#clima{text-align:right;line-height:1.3}#clima:empty{display:none}#clima b{display:block;font-size:1.9rem;font-weight:650;line-height:1.1}#clima span{font-size:.875rem;color:var(--ink2)}
 #agua{margin-top:8px}#agua:empty{display:none}
-#ubi{width:100%;font-size:1.05rem;font-weight:600;padding:14px}#ub .v{width:100%;border:0;margin-top:12px;display:block;text-align:center;font-size:1.05rem;padding:14px;background:#0b7a3b;color:#fff}#ub .otra{margin-top:8px}#mapa .pre{padding:16px;font-size:1.15rem;font-weight:600}#ub .g{display:block;text-align:center;padding:12px 0 0}
+#ubi{width:100%;font-size:1.05rem;font-weight:600;padding:14px}#ub .v{width:100%;border:0;margin-top:12px;display:block;text-align:center;font-size:1.05rem;padding:14px;background:#0b7a3b;color:#fff}#ub ol{margin:8px 0 0;padding-left:22px;font-size:.92rem}#ub ol li{display:list-item;padding:3px 0;border:0}#ub .otra{margin-top:8px}#mapa .pre{padding:16px;font-size:1.15rem;font-weight:600}#ub .g{display:block;text-align:center;padding:12px 0 0}
 #pub{width:min(560px,100vw);max-width:none;height:min(720px,100dvh);max-height:none;margin:auto;padding:16px;border:0;border-radius:12px;background:var(--bg);color:var(--ink);flex-direction:column;gap:12px}#pub[open]{display:flex}#pub::backdrop{background:#000a}#mapa{flex:1;min-height:160px;border-radius:12px;overflow:hidden;background:var(--line);display:grid;place-items:center;text-align:center}#mapa iframe{width:100%;height:100%;border:0}@media(max-width:600px){#pub{border-radius:0;height:100dvh}}
 #comp{width:100%;background:#0b7a3b;color:#fff;border-color:#0b7a3b;font-size:1.05rem;font-weight:600;padding:14px}#cm{margin-top:8px}#cm:empty{display:none}
 #uso{text-align:center}#uso:empty{display:none}
@@ -70,7 +70,7 @@ a{color:var(--water)}
 <section><details><summary>Próximas crecientes y bajantes</summary><p class="sub">Hora aproximada y margen probable</p><ul id="ext"></ul></details></section>
 <section id="mia"><details><summary>Avisarme según mi terreno</summary><label for="marca">Mi terreno se inunda a (metros)</label><div class="aj"><button type="button" data-d="-5" aria-label="Bajar 5 centímetros">− 5 cm</button><input id="marca" type="text" inputmode="decimal" autocomplete="off" maxlength="6" placeholder="Ej: 2,40"><button type="button" data-d="5" aria-label="Subir 5 centímetros">+ 5 cm</button></div><p id="ok" role="status"></p><p class="sub" style="margin-top:8px">Para saberlo, abrí la app cuando el agua llegue al borde de tu terreno y anotá la altura que marca en esta zona. Cada zona tiene su propia marca. Se guarda solo en este dispositivo.</p></details></section>
 <div><button id="comp" type="button">Compartir por WhatsApp</button><p id="cm" class="sub" role="status"></p></div>
-<button id="ubi" type="button">Compartir mi ubicación</button>
+<button id="ubi" type="button">Ver ubicación actual</button>
 <p class="sub">Altura y pronóstico: <a href="https://alerta.ina.gob.ar/a5/secciones?seriesId=52">INA, Alerta Hidrológico</a>. Viento, tiempo y temperatura del agua: <a href="https://open-meteo.com/">Open-Meteo</a>. <span id="nota"></span> App no oficial: para navegar o ante una crecida, consultá los <a href="https://www.hidro.gob.ar/oceanografia/pronostico.asp">avisos de Hidrografía Naval</a> y Defensa Civil (103).</p>
 <section id="ofi"><details><summary>Comunicaciones oficiales</summary>
 <div><h3>Hidrografía Naval</h3><p>Avisos de crecida y bajante para el Río de la Plata y el Delta.</p><p><a href="https://www.hidro.gob.ar/oceanografia/AACRioPla.asp" target="_blank" rel="noopener">Ver aviso vigente</a></p></div>
@@ -319,11 +319,16 @@ $('comp').onclick=async()=>{
  $('comp').disabled=false};
 // La ubicación se pide solo en esta pantalla y después de que la persona acepta; es una lectura única, no queda activa. Repunte no la guarda; se le pasa a Google para dibujar el mapa
 let pedido=0;
+// Una web no puede encender la ubicación del celular: se explica cómo hacerlo
+const pasos=()=>{const a=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(a)||(/Macintosh/.test(a)&&navigator.maxTouchPoints>1),nav=/CriOS/.test(a)?'Chrome':'Sitios web de Safari';
+ return ios?['Abrí Ajustes del iPhone, Privacidad y seguridad, Localización, y activala.','En esa misma lista tocá '+nav+' y elegí "Al usar la app". Dejá activada "Ubicación exacta".','Volvé acá y tocá Probar de nuevo. Si el navegador pregunta, tocá Permitir.']
+ :/Android/.test(a)?['Deslizá desde arriba de la pantalla y activá Ubicación.','En el navegador, tocá el ícono a la izquierda de la dirección, entrá en Permisos y permití Ubicación.','Volvé acá y tocá Probar de nuevo.']
+ :['Activá la ubicación en los ajustes del equipo.','Permitila para este sitio desde el ícono junto a la dirección.','Tocá Probar de nuevo.']};
 $('ubi').onclick=()=>{
  const c=$('ub'),mp=$('mapa'),yo=++pedido,P=(t,k='',d=c)=>{const p=document.createElement('p');p.textContent=t;p.className=k;d.append(p)},A=(t,h,k)=>{const a=document.createElement('a');a.textContent=t;a.href=h;a.target='_blank';a.rel='noopener';a.className=k;c.append(a)};
  const boton=(t,f)=>{const b=document.createElement('button');b.type='button';b.className='wa v';b.textContent=t;b.onclick=f;c.append(b);return b};
  c.textContent='';mp.textContent='';if(!$('pub').open)$('pub').showModal();
- const mal=t=>{mp.textContent='';P('Sin ubicación','sub',mp);P(t,'warn');if(navigator.geolocation)boton('Probar de nuevo',pedir)};
+ const mal=(t,L=[])=>{mp.textContent='';P('Sin ubicación','pre',mp);P(t,'warn');if(L.length){const o=document.createElement('ol');for(const x of L){const l=document.createElement('li');l.textContent=x;o.append(l)}c.append(o)}if(navigator.geolocation)boton('Probar de nuevo',pedir)};
  if(!navigator.geolocation){mal('Este navegador no permite obtener la ubicación.');return}
  const pedir=()=>{c.textContent='';mp.textContent='';P('Buscando tu ubicación…','',mp);
  navigator.geolocation.getCurrentPosition(p=>{if(yo!==pedido)return;
@@ -332,7 +337,7 @@ $('ubi').onclick=()=>{
   P(`${la}, ${lo}`);P(`Precisión: unos ${pre}. Tomada a las ${hm(p.timestamp)}.`,'sub');
   if(m>200){P('Es poco precisa. Activá el GPS, salí a cielo abierto y probá de nuevo.','warn');boton('Buscar de nuevo',pedir).className='otra'}
   A('Compartir ubicación por WhatsApp','https://wa.me/?text='+encodeURIComponent(`Esta es mi ubicación (${hm(p.timestamp)}): ${u}\nCoordenadas: ${la}, ${lo}. Precisión: unos ${pre}.`),'wa v');A('Abrir en Google Maps',u,'g')},
- e=>{if(yo===pedido)mal(e.code===1?'No hay permiso para ver tu ubicación. Activalo para este sitio en los ajustes del navegador y probá de nuevo.':'No se pudo obtener la ubicación. Activá el GPS, salí a cielo abierto y probá de nuevo.')},
+ e=>{if(yo===pedido)mal(e.code===1?'El celular no dio permiso para usar la ubicación.':'No se pudo obtener la ubicación. Probá a cielo abierto.',pasos())},
  {enableHighAccuracy:true,timeout:25000,maximumAge:0})};
  P('📍 ¿Nos permitís usar tu ubicación?','pre',mp);
  P('Es solo para mostrarte en el mapa y que puedas compartirla. Se usa únicamente en esta pantalla y Repunte no la guarda. El mapa es de Google.','sub');
