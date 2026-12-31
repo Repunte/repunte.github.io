@@ -2,6 +2,7 @@
 <html lang="es-AR">
 <head>
 <meta charset="utf-8">
+<script>if(location.origin==='http://repunte.ar')location.replace('https:'+location.href.slice(5))</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f3f6f5">
 <meta name="author" content="Zuka">
@@ -141,7 +142,7 @@ async function contar(){
  try{
   const hoy=new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'}).format(Date.now()),l=new Date(hoy+'T12:00Z');l.setUTCDate(l.getUTCDate()-(l.getUTCDay()+6)%7);
   const c={d:'d-'+hoy,s:'s-'+day(l),m:'m-'+hoy.slice(0,7)};let v=null;
-  if(['repunte.ar','repunte.github.io'].includes(location.hostname))for(const k in c)if(localStorage['uso_'+k]!==c[k]){const x=await get(`${CONT}/hit/${ESP}/${c[k]}`);localStorage['uso_'+k]=c[k];if(k==='d')v=x.value}
+  if(location.origin==='https://repunte.ar')for(const k in c)if(localStorage['uso_'+k]!==c[k]){const x=await get(`${CONT}/hit/${ESP}/${c[k]}`);localStorage['uso_'+k]=c[k];if(k==='d')v=x.value}
   v??=(await get(`${CONT}/get/${ESP}/${c.d}`)).value;
   $('uso').textContent=v>0?`Hoy la ${v===1?'usó 1 persona':`usaron ${v.toLocaleString('es-AR')} personas`}`:'';
  }catch{$('uso').textContent=''}
@@ -290,7 +291,7 @@ $('marca').oninput=e=>fijar(leer(e.target.value));
 $('marca').onblur=()=>{if(marca)$('marca').value=n(marca)};
 document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const v=Math.min(6,Math.max(.05,Math.round(((marca??2.4)*100)+ +b.dataset.d)/100));$('marca').value=n(v);fijar(v)});
 // Imagen con el resumen de la zona elegida, para mandar por WhatsApp
-const LINK='https://repunte.github.io/';
+const LINK='https://repunte.ar/';
 function imagen(){
  const W=1080,P=64,c=document.createElement('canvas'),x=c.getContext('2d'),tx=id=>$(id).textContent.trim();
  const F=(t,w=400)=>`${w} ${t}px system-ui,-apple-system,Roboto,sans-serif`;

@@ -4,7 +4,7 @@ Aplicación web que muestra la altura del río, las próximas crecientes y bajan
 
 © 2026 by Zuka
 
-Dirección: https://repunte.github.io/
+Dirección: https://repunte.ar/
 
 ## Cómo usarla
 
