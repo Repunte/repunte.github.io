@@ -33,6 +33,7 @@ li:first-child{border:0}li b{font-variant-numeric:tabular-nums}
 .hs+.key i,.key .q{height:12px;width:12px;border:0;border-radius:3px}
 .fila{display:flex;justify-content:space-between;align-items:center;gap:12px}.fila .big{white-space:nowrap;flex:none}@media(max-width:380px){.fila .big{font-size:3.4rem}}#clima{text-align:right;line-height:1.3}#clima:empty{display:none}#clima b{display:block;font-size:1.9rem;font-weight:650;line-height:1.1}#clima span{font-size:.875rem;color:var(--ink2)}
 #agua{margin-top:8px}#agua:empty{display:none}
+#ubi{width:100%;font-size:1.05rem;font-weight:600;padding:14px}#ub:not(:empty){margin-top:8px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:12px}#ub .wa{display:block;text-align:center;margin-top:10px}#ub .v{background:#0b7a3b;color:#fff}
 #comp{width:100%;background:#0b7a3b;color:#fff;border-color:#0b7a3b;font-size:1.05rem;font-weight:600;padding:14px}#cm{margin-top:8px}#cm:empty{display:none}
 #uso{text-align:center}#uso:empty{display:none}
 #autor{text-align:center;font-size:.95rem}
@@ -68,6 +69,7 @@ a{color:var(--water)}
 <section><details><summary>Próximas crecientes y bajantes</summary><p class="sub">Hora aproximada y margen probable</p><ul id="ext"></ul></details></section>
 <section id="mia"><details><summary>Avisarme según mi terreno</summary><label for="marca">Mi terreno se inunda a (metros)</label><div class="aj"><button type="button" data-d="-5" aria-label="Bajar 5 centímetros">− 5 cm</button><input id="marca" type="text" inputmode="decimal" autocomplete="off" maxlength="6" placeholder="Ej: 2,40"><button type="button" data-d="5" aria-label="Subir 5 centímetros">+ 5 cm</button></div><p id="ok" role="status"></p><p class="sub" style="margin-top:8px">Para saberlo, abrí la app cuando el agua llegue al borde de tu terreno y anotá la altura que marca en esta zona. Cada zona tiene su propia marca. Se guarda solo en este dispositivo.</p></details></section>
 <div><button id="comp" type="button">Compartir por WhatsApp</button><p id="cm" class="sub" role="status"></p></div>
+<div><button id="ubi" type="button">Compartir mi ubicación</button><div id="ub" role="status"></div></div>
 <p class="sub">Altura y pronóstico: <a href="https://alerta.ina.gob.ar/a5/secciones?seriesId=52">INA, Alerta Hidrológico</a>. Viento, tiempo y temperatura del agua: <a href="https://open-meteo.com/">Open-Meteo</a>. <span id="nota"></span> App no oficial: para navegar o ante una crecida, consultá los <a href="https://www.hidro.gob.ar/oceanografia/pronostico.asp">avisos de Hidrografía Naval</a> y Defensa Civil (103).</p>
 <section id="ofi"><details><summary>Comunicaciones oficiales</summary>
 <div><h3>Hidrografía Naval</h3><p>Avisos de crecida y bajante para el Río de la Plata y el Delta.</p><p><a href="https://www.hidro.gob.ar/oceanografia/AACRioPla.asp" target="_blank" rel="noopener">Ver aviso vigente</a></p></div>
@@ -313,6 +315,19 @@ $('comp').onclick=async()=>{
    m.textContent='Este navegador no comparte imágenes directamente. La imagen se descargó: adjuntala en ';const w=document.createElement('a');w.href='https://wa.me/?text='+encodeURIComponent(txt);w.target='_blank';w.rel='noopener';w.textContent='WhatsApp';m.append(w,'.')}
  }catch{m.textContent='No se pudo compartir la imagen. Probá de nuevo.'}
  $('comp').disabled=false};
+// La ubicación se pide solo al tocar el botón; no se guarda ni se envía a ningún lado hasta que la persona toca un enlace
+$('ubi').onclick=()=>{
+ const c=$('ub'),b=$('ubi'),P=(t,k='')=>{const p=document.createElement('p');p.textContent=t;p.className=k;c.append(p)},A=(t,h,k)=>{const a=document.createElement('a');a.textContent=t;a.href=h;a.target='_blank';a.rel='noopener';a.className='wa '+k;c.append(a)};
+ c.textContent='';const fin=()=>{b.disabled=false;b.textContent='Compartir mi ubicación'};
+ if(!navigator.geolocation){P('Este navegador no permite obtener la ubicación.','warn');return}
+ b.disabled=true;b.textContent='Buscando ubicación…';
+ navigator.geolocation.getCurrentPosition(p=>{fin();
+  const la=p.coords.latitude.toFixed(5),lo=p.coords.longitude.toFixed(5),m=Math.round(p.coords.accuracy),pre=m<1000?`${m} metros`:`${n(m/1000,1)} km`,u=`https://www.google.com/maps/search/?api=1&query=${la}%2C${lo}`;
+  P(`Tu ubicación: ${la}, ${lo}`);P(`Precisión: unos ${pre}. Tomada a las ${hm(p.timestamp)}.`,'sub');
+  if(m>200)P('Es poco precisa. Activá el GPS, salí a cielo abierto y tocá de nuevo.','warn');
+  A('Ver en Google Maps',u,'');A('Enviar por WhatsApp','https://wa.me/?text='+encodeURIComponent(`Esta es mi ubicación (${hm(p.timestamp)}): ${u}\nCoordenadas: ${la}, ${lo}. Precisión: unos ${pre}.`),'v')},
+ e=>{fin();P(e.code===1?'No hay permiso para ver tu ubicación. Activalo para este sitio en los ajustes del navegador y tocá de nuevo.':'No se pudo obtener la ubicación. Activá el GPS, salí a cielo abierto y tocá de nuevo.','warn')},
+ {enableHighAccuracy:true,timeout:25000,maximumAge:0})};
 $('re').onclick=load;addEventListener('resize',draw);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
 setInterval(()=>{if(!document.hidden)load()},6e5);
