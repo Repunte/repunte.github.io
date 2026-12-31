@@ -1,0 +1,27 @@
+# Copia los avisos del SMN a la rama "datos" cada 15 minutos (GitHub puede demorarlo). La app los lee desde ahí.
+name: Avisos del SMN
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [herramientas/avisos_smn.py, .github/workflows/avisos.yml]
+permissions:
+  contents: write
+concurrency:
+  group: avisos
+jobs:
+  avisos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir "$RUNNER_TEMP/d"
+          git fetch -q origin datos && git show FETCH_HEAD:avisos.json > "$RUNNER_TEMP/previo.json" || true
+          python3 herramientas/avisos_smn.py "$RUNNER_TEMP/previo.json" "$RUNNER_TEMP/d/avisos.json"
+          cd "$RUNNER_TEMP/d"
+          git init -q -b datos && git add avisos.json
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "Avisos del SMN"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" datos

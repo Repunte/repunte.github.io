@@ -48,6 +48,7 @@ svg text{fill:var(--ink2);font-size:12px}
 .key i{display:inline-block;width:20px;margin-right:6px;vertical-align:middle;border-top:2px solid var(--water)}
 .key .d{border-top-style:dashed}.key .b{height:10px;border:0;background:var(--water);opacity:.2}.key .s{height:10px;border:0;background:var(--se)}.key .g{border-top-color:var(--ink2);border-top-style:dotted}
 a{color:var(--water)}
+#ofi details>div{padding:12px 0;border-top:1px solid var(--line)}#ofi h3{font-size:.95rem;margin:0 0 4px}#ofi a{display:inline-block;padding:8px 20px 4px 0;font-weight:600}#smn .av{margin:8px 0;padding-left:10px;border-left:3px solid var(--line)}#smn .av.on{border-color:var(--warn)}
 #sug{text-align:center}.wa{display:inline-block;margin-top:12px;padding:12px 20px;border-radius:8px;background:var(--ink);color:var(--card);font-weight:600;text-decoration:none}
 </style>
 </head>
@@ -68,6 +69,11 @@ a{color:var(--water)}
 <section id="mia"><details><summary>Avisarme según mi terreno</summary><label for="marca">Mi terreno se inunda a (metros)</label><div class="aj"><button type="button" data-d="-5" aria-label="Bajar 5 centímetros">− 5 cm</button><input id="marca" type="text" inputmode="decimal" autocomplete="off" maxlength="6" placeholder="Ej: 2,40"><button type="button" data-d="5" aria-label="Subir 5 centímetros">+ 5 cm</button></div><p id="ok" role="status"></p><p class="sub" style="margin-top:8px">Para saberlo, abrí la app cuando el agua llegue al borde de tu terreno y anotá la altura que marca en esta zona. Cada zona tiene su propia marca. Se guarda solo en este dispositivo.</p></details></section>
 <div><button id="comp" type="button">Compartir por WhatsApp</button><p id="cm" class="sub" role="status"></p></div>
 <p class="sub">Altura y pronóstico: <a href="https://alerta.ina.gob.ar/a5/secciones?seriesId=52">INA, Alerta Hidrológico</a>. Viento, tiempo y temperatura del agua: <a href="https://open-meteo.com/">Open-Meteo</a>. <span id="nota"></span> App no oficial: para navegar o ante una crecida, consultá los <a href="https://www.hidro.gob.ar/oceanografia/pronostico.asp">avisos de Hidrografía Naval</a> y Defensa Civil (103).</p>
+<section id="ofi"><details><summary>Comunicaciones oficiales</summary>
+<div><h3>Hidrografía Naval</h3><p>Avisos de crecida y bajante para el Río de la Plata y el Delta.</p><p><a href="https://www.hidro.gob.ar/oceanografia/AACRioPla.asp" target="_blank" rel="noopener">Ver aviso vigente</a></p></div>
+<div><h3>Servicio Meteorológico Nacional</h3><div id="smn"><p>Cargando…</p></div><p><a href="https://www.smn.gob.ar/alertas" target="_blank" rel="noopener">Ver todas las alertas</a></p></div>
+<div><h3>Prefectura Naval</h3><p>Avisos a los navegantes. Emergencias en el agua: 106.</p><p><a href="https://www.argentina.gob.ar/prefecturanaval/avisos" target="_blank" rel="noopener">Ver avisos</a><a href="tel:106">Llamar al 106</a></p></div>
+</details></section>
 <section id="sug"><h2>Tus ideas mejoran esta app</h2><p class="sub">Gracias por ayudar a que la información sea cada día más útil.</p><a class="wa" href="https://wa.me/5491121855359?text=Hola%20Zuka%2C%20tengo%20una%20sugerencia%20para%20la%20app%20Repunte%3A%20" target="_blank" rel="noopener">Enviar sugerencia</a></section>
 <p id="autor">© 2026 by Zuka</p>
 <p id="uso" class="sub"></p>
@@ -131,9 +137,18 @@ async function contar(){
   $('uso').textContent=v>0?`Hoy la ${v===1?'usó 1 persona':`usaron ${v.toLocaleString('es-AR')} personas`}`:'';
  }catch{$('uso').textContent=''}
 }
+// Avisos del SMN (CC BY 4.0): una tarea del repositorio los copia; si la copia quedó vieja, se dice y no se afirma que no haya avisos
+async function avisos(){
+ const c=$('smn'),P=(t,k,d=c)=>{const p=document.createElement('p');p.textContent=t;if(k)p.className=k;d.append(p)};let j;
+ try{j=await get('https://raw.githubusercontent.com/Repunte/repunte.github.io/datos/avisos.json');if(!Array.isArray(j.avisos)||!(Date.now()-Date.parse(j.revisado)<2*H))throw 0}
+ catch{c.textContent='';P('No se pudieron comprobar los avisos en este momento. Miralos en la página oficial.');return}
+ c.textContent='';const vig=a=>a.vigente&&!(Date.parse(a.vence)<Date.now());
+ if(!j.avisos.some(vig))P('Sin avisos de tormenta a muy corto plazo para esta zona.'+(j.otras_zonas?` Hay ${j.otras_zonas} en otras zonas del país.`:''));
+ for(const a of j.avisos.slice(0,3)){const d=document.createElement('div'),t=Date.parse(a.emitido);d.className='av'+(vig(a)?' on':'');P(`${vig(a)?'⚠ Vigente':'Anterior'}, ${dia(t)} ${hm(t)}`,vig(a)?'warn':'sub',d);P(a.titulo,'',d);if(a.texto&&a.texto!==a.titulo)P(a.texto,'sub',d);c.append(d)}
+ P(`Fuente: SMN (CC BY 4.0). Revisado a las ${hm(Date.parse(j.revisado))}. No incluye las alertas por zonas del SMN.`,'sub')}
 let busy=false;
 async function load(){
- if(busy)return;busy=true;contar();$('re').disabled=true;$('re').textContent='Actualizando…';
+ if(busy)return;busy=true;contar();avisos();$('re').disabled=true;$('re').textContent='Actualizando…';
  const fail=[];let lim=false;
  await Promise.all(Object.keys(SRC).map(async k=>{try{D[k]=await SRC[k]()}catch(e){fail.push(k);if(k==='viento'&&e.message==='429')lim=true}}));
  try{localStorage.rio=JSON.stringify(D)}catch{}
