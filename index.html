@@ -81,6 +81,9 @@ const CERO=.929;
 const W0=0.066,W=[[0.0005, -0.1649], [0.3834, -0.1911], [0.3458, -0.1786], [0.1414, -0.0991], [0.0568, -0.0247], [0.0038, -0.0084], [0.0071, -0.0311], [-0.0811, -0.0046], [0.1455, 0.3268]],VISTO=3.04;
 // Tigre marca casi lo mismo que San Fernando, unos 30 minutos después (714 lecturas diarias de 2025 y 2026)
 const RET=H/2;
+// Quien llega desde la dirección anterior trae su zona, la marca del terreno y si ya fue contado; no pisa lo guardado acá
+if(location.hash.startsWith('#t=')){try{const t=JSON.parse(decodeURIComponent(location.hash.slice(3))),ok={lugar:/^(car|luj|sf)$/,marca:/^\d(\.\d+)?$/,marca_luj:/^\d(\.\d+)?$/,uso_d:/^d-[\d-]{10}$/,uso_s:/^s-[\d-]{10}$/,uso_m:/^m-[\d-]{7}$/};
+ for(const k in ok)if(ok[k].test(t[k]??'')&&localStorage[k]==null)localStorage[k]=t[k]}catch{}history.replaceState(null,'',location.pathname)}
 let lugar='car',marca=null;const KM=()=>lugar==='luj'?'marca_luj':'marca';try{lugar=localStorage.lugar||'car';marca=parseFloat(localStorage[KM()])||null}catch{}
 const n=(v,d=2)=>v.toFixed(d).replace('.',',');
 const f=(t,o)=>new Intl.DateTimeFormat('es-AR',{timeZone:TZ,hourCycle:'h23',...o}).format(t);
