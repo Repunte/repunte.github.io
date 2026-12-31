@@ -33,7 +33,8 @@ li:first-child{border:0}li b{font-variant-numeric:tabular-nums}
 .hs+.key i,.key .q{height:12px;width:12px;border:0;border-radius:3px}
 .fila{display:flex;justify-content:space-between;align-items:center;gap:12px}.fila .big{white-space:nowrap;flex:none}@media(max-width:380px){.fila .big{font-size:3.4rem}}#clima{text-align:right;line-height:1.3}#clima:empty{display:none}#clima b{display:block;font-size:1.9rem;font-weight:650;line-height:1.1}#clima span{font-size:.875rem;color:var(--ink2)}
 #agua{margin-top:8px}#agua:empty{display:none}
-#ubi{width:100%;font-size:1.05rem;font-weight:600;padding:14px}#ub:not(:empty){margin-top:8px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:12px}#ub .wa{display:block;text-align:center;margin-top:10px}#ub .v{background:#0b7a3b;color:#fff}
+#ubi{width:100%;font-size:1.05rem;font-weight:600;padding:14px}#ub .v{display:block;text-align:center;font-size:1.05rem;padding:14px;background:#0b7a3b;color:#fff}#ub .g{display:block;text-align:center;padding:12px 0 0}
+#pub{width:min(560px,100vw);max-width:none;height:min(720px,100dvh);max-height:none;margin:auto;padding:16px;border:0;border-radius:12px;background:var(--bg);color:var(--ink);flex-direction:column;gap:12px}#pub[open]{display:flex}#pub::backdrop{background:#000a}#mapa{flex:1;min-height:160px;border-radius:12px;overflow:hidden;background:var(--line);display:grid;place-items:center;text-align:center}#mapa iframe{width:100%;height:100%;border:0}@media(max-width:600px){#pub{border-radius:0;height:100dvh}}
 #comp{width:100%;background:#0b7a3b;color:#fff;border-color:#0b7a3b;font-size:1.05rem;font-weight:600;padding:14px}#cm{margin-top:8px}#cm:empty{display:none}
 #uso{text-align:center}#uso:empty{display:none}
 #autor{text-align:center;font-size:.95rem}
@@ -69,7 +70,7 @@ a{color:var(--water)}
 <section><details><summary>Próximas crecientes y bajantes</summary><p class="sub">Hora aproximada y margen probable</p><ul id="ext"></ul></details></section>
 <section id="mia"><details><summary>Avisarme según mi terreno</summary><label for="marca">Mi terreno se inunda a (metros)</label><div class="aj"><button type="button" data-d="-5" aria-label="Bajar 5 centímetros">− 5 cm</button><input id="marca" type="text" inputmode="decimal" autocomplete="off" maxlength="6" placeholder="Ej: 2,40"><button type="button" data-d="5" aria-label="Subir 5 centímetros">+ 5 cm</button></div><p id="ok" role="status"></p><p class="sub" style="margin-top:8px">Para saberlo, abrí la app cuando el agua llegue al borde de tu terreno y anotá la altura que marca en esta zona. Cada zona tiene su propia marca. Se guarda solo en este dispositivo.</p></details></section>
 <div><button id="comp" type="button">Compartir por WhatsApp</button><p id="cm" class="sub" role="status"></p></div>
-<div><button id="ubi" type="button">Compartir mi ubicación</button><div id="ub" role="status"></div></div>
+<button id="ubi" type="button">Compartir mi ubicación</button>
 <p class="sub">Altura y pronóstico: <a href="https://alerta.ina.gob.ar/a5/secciones?seriesId=52">INA, Alerta Hidrológico</a>. Viento, tiempo y temperatura del agua: <a href="https://open-meteo.com/">Open-Meteo</a>. <span id="nota"></span> App no oficial: para navegar o ante una crecida, consultá los <a href="https://www.hidro.gob.ar/oceanografia/pronostico.asp">avisos de Hidrografía Naval</a> y Defensa Civil (103).</p>
 <section id="ofi"><details><summary>Comunicaciones oficiales</summary>
 <div><h3>Hidrografía Naval</h3><p>Avisos de crecida y bajante para el Río de la Plata y el Delta.</p><p><a href="https://www.hidro.gob.ar/oceanografia/AACRioPla.asp" target="_blank" rel="noopener">Ver aviso vigente</a></p></div>
@@ -80,6 +81,7 @@ a{color:var(--water)}
 <p id="autor">© 2026 by Zuka</p>
 <p id="uso" class="sub"></p>
 </main>
+<dialog id="pub" aria-labelledby="pubt"><header><h2 id="pubt">Mi ubicación</h2><button id="pubx" type="button">Cerrar</button></header><div id="mapa"></div><div id="ub" role="status"></div></dialog>
 <script>
 const $=id=>document.getElementById(id),H=36e5,TZ='America/Argentina/Buenos_Aires';
 const INA='https://alerta.ina.gob.ar/a5',ALERTA=3,EVAC=3.5,BAJA=.33;
@@ -315,19 +317,23 @@ $('comp').onclick=async()=>{
    m.textContent='Este navegador no comparte imágenes directamente. La imagen se descargó: adjuntala en ';const w=document.createElement('a');w.href='https://wa.me/?text='+encodeURIComponent(txt);w.target='_blank';w.rel='noopener';w.textContent='WhatsApp';m.append(w,'.')}
  }catch{m.textContent='No se pudo compartir la imagen. Probá de nuevo.'}
  $('comp').disabled=false};
-// La ubicación se pide solo al tocar el botón; no se guarda ni se envía a ningún lado hasta que la persona toca un enlace
+// La ubicación se pide solo al tocar el botón. Repunte no la guarda; se le pasa a Google para dibujar el mapa
+let pedido=0;
 $('ubi').onclick=()=>{
- const c=$('ub'),b=$('ubi'),P=(t,k='')=>{const p=document.createElement('p');p.textContent=t;p.className=k;c.append(p)},A=(t,h,k)=>{const a=document.createElement('a');a.textContent=t;a.href=h;a.target='_blank';a.rel='noopener';a.className='wa '+k;c.append(a)};
- c.textContent='';const fin=()=>{b.disabled=false;b.textContent='Compartir mi ubicación'};
- if(!navigator.geolocation){P('Este navegador no permite obtener la ubicación.','warn');return}
- b.disabled=true;b.textContent='Buscando ubicación…';
- navigator.geolocation.getCurrentPosition(p=>{fin();
+ const c=$('ub'),mp=$('mapa'),yo=++pedido,P=(t,k='',d=c)=>{const p=document.createElement('p');p.textContent=t;p.className=k;d.append(p)},A=(t,h,k)=>{const a=document.createElement('a');a.textContent=t;a.href=h;a.target='_blank';a.rel='noopener';a.className=k;c.append(a)};
+ c.textContent='';mp.textContent='';if(!$('pub').open)$('pub').showModal();
+ const mal=t=>{mp.textContent='';P('Sin ubicación','sub',mp);P(t,'warn')};
+ if(!navigator.geolocation){mal('Este navegador no permite obtener la ubicación.');return}
+ P('Buscando tu ubicación…','',mp);
+ navigator.geolocation.getCurrentPosition(p=>{if(yo!==pedido)return;
   const la=p.coords.latitude.toFixed(5),lo=p.coords.longitude.toFixed(5),m=Math.round(p.coords.accuracy),pre=m<1000?`${m} metros`:`${n(m/1000,1)} km`,u=`https://www.google.com/maps/search/?api=1&query=${la}%2C${lo}`;
-  P(`Tu ubicación: ${la}, ${lo}`);P(`Precisión: unos ${pre}. Tomada a las ${hm(p.timestamp)}.`,'sub');
-  if(m>200)P('Es poco precisa. Activá el GPS, salí a cielo abierto y tocá de nuevo.','warn');
-  A('Ver en Google Maps',u,'');A('Enviar por WhatsApp','https://wa.me/?text='+encodeURIComponent(`Esta es mi ubicación (${hm(p.timestamp)}): ${u}\nCoordenadas: ${la}, ${lo}. Precisión: unos ${pre}.`),'v')},
- e=>{fin();P(e.code===1?'No hay permiso para ver tu ubicación. Activalo para este sitio en los ajustes del navegador y tocá de nuevo.':'No se pudo obtener la ubicación. Activá el GPS, salí a cielo abierto y tocá de nuevo.','warn')},
+  mp.textContent='';const f=document.createElement('iframe');f.title='Mapa con tu ubicación';f.referrerPolicy='no-referrer';f.src=`https://maps.google.com/maps?q=${la},${lo}&z=${m>1000?12:15}&hl=es&output=embed`;mp.append(f);
+  P(`${la}, ${lo}`);P(`Precisión: unos ${pre}. Tomada a las ${hm(p.timestamp)}.`,'sub');
+  if(m>200)P('Es poco precisa. Activá el GPS, salí a cielo abierto, cerrá y tocá de nuevo.','warn');
+  A('Compartir ubicación por WhatsApp','https://wa.me/?text='+encodeURIComponent(`Esta es mi ubicación (${hm(p.timestamp)}): ${u}\nCoordenadas: ${la}, ${lo}. Precisión: unos ${pre}.`),'wa v');A('Abrir en Google Maps',u,'g')},
+ e=>{if(yo===pedido)mal(e.code===1?'No hay permiso para ver tu ubicación. Activalo para este sitio en los ajustes del navegador y tocá de nuevo.':'No se pudo obtener la ubicación. Activá el GPS, salí a cielo abierto, cerrá y tocá de nuevo.')},
  {enableHighAccuracy:true,timeout:25000,maximumAge:0})};
+$('pubx').onclick=()=>$('pub').close();$('pub').onclose=()=>{pedido++;$('mapa').textContent='';$('ub').textContent=''};
 $('re').onclick=load;addEventListener('resize',draw);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
 setInterval(()=>{if(!document.hidden)load()},6e5);
