@@ -68,16 +68,16 @@ a{color:var(--water)}
 <section><h2>Viento (km/h)</h2><p class="sub" id="wnow"></p><div class="chart" id="c2"></div>
 <div class="key"><span><i></i>Viento</span><span><i class="g"></i>Ráfagas</span><span><i class="s"></i>Del este al sur: empuja agua hacia el Delta</span></div></section>
 <section><details><summary>Próximas crecientes y bajantes</summary><p class="sub">Hora aproximada y margen probable</p><ul id="ext"></ul></details></section>
-<section id="mia"><details><summary>Avisarme según mi terreno</summary><label for="marca">Mi terreno se inunda a (metros)</label><div class="aj"><button type="button" data-d="-5" aria-label="Bajar 5 centímetros">− 5 cm</button><input id="marca" type="text" inputmode="decimal" autocomplete="off" maxlength="6" placeholder="Ej: 2,40"><button type="button" data-d="5" aria-label="Subir 5 centímetros">+ 5 cm</button></div><p id="ok" role="status"></p><p class="sub" style="margin-top:8px">Para saberlo, abrí la app cuando el agua llegue al borde de tu terreno y anotá la altura que marca en esta zona. Cada zona tiene su propia marca. Se guarda solo en este dispositivo.</p></details></section>
+<section id="mia"><details><summary>Avisarme según mi terreno</summary><label for="marca">Mi terreno se inunda a (metros)</label><div class="aj"><button type="button" data-d="-5" aria-label="Bajar 5 centímetros">− 5 cm</button><input id="marca" type="text" inputmode="decimal" autocomplete="off" maxlength="6" placeholder="Ej: 2,40"><button type="button" data-d="5" aria-label="Subir 5 centímetros">+ 5 cm</button></div><p id="ok" role="status"></p><p class="sub" style="margin-top:8px">Para saberlo, abrí este link cuando el agua llegue al borde de tu terreno y anotá la altura que marca en esta zona. Cada zona tiene su propia marca. Se guarda solo en este dispositivo.</p></details></section>
 <div><button id="comp" type="button">Compartir por WhatsApp</button><p id="cm" class="sub" role="status"></p></div>
 <button id="ubi" type="button">Ver ubicación actual</button>
-<p class="sub">Altura y pronóstico: <a href="https://alerta.ina.gob.ar/a5/secciones?seriesId=52">INA, Alerta Hidrológico</a>. Viento, tiempo y temperatura del agua: <a href="https://open-meteo.com/">Open-Meteo</a>. <span id="nota"></span> App no oficial: para navegar o ante una crecida, consultá los <a href="https://www.hidro.gob.ar/oceanografia/pronostico.asp">avisos de Hidrografía Naval</a> y Defensa Civil (103).</p>
+<p class="sub">Altura y pronóstico: <a href="https://alerta.ina.gob.ar/a5/secciones?seriesId=52">INA, Alerta Hidrológico</a>. Viento, tiempo y temperatura del agua: <a href="https://open-meteo.com/">Open-Meteo</a>. <span id="nota"></span> Sitio no oficial: para navegar o ante una crecida, consultá los <a href="https://www.hidro.gob.ar/oceanografia/pronostico.asp">avisos de Hidrografía Naval</a> y Defensa Civil (103).</p>
 <section id="ofi"><details><summary>Comunicaciones oficiales</summary>
 <div><h3>Hidrografía Naval</h3><p>Avisos de crecida y bajante para el Río de la Plata y el Delta.</p><p><a href="https://www.hidro.gob.ar/oceanografia/AACRioPla.asp" target="_blank" rel="noopener">Ver aviso vigente</a></p></div>
 <div><h3>Servicio Meteorológico Nacional</h3><div id="smn"><p>Cargando…</p></div><p><a href="https://www.smn.gob.ar/alertas" target="_blank" rel="noopener">Ver todas las alertas</a></p></div>
 <div><h3>Prefectura Naval</h3><p>Avisos a los navegantes. Emergencias en el agua: 106.</p><p><a href="https://www.argentina.gob.ar/prefecturanaval/avisos" target="_blank" rel="noopener">Ver avisos</a><a href="tel:106">Llamar al 106</a></p></div>
 </details></section>
-<section id="sug"><h2>Tus ideas mejoran esta app</h2><p class="sub">Gracias por ayudar a que la información sea cada día más útil.</p><a class="wa" href="https://wa.me/5491121855359?text=Hola%20Zuka%2C%20tengo%20una%20sugerencia%20para%20la%20app%20Repunte%3A%20" target="_blank" rel="noopener">Enviar sugerencia</a></section>
+<section id="sug"><h2>Tus ideas mejoran la información de este link</h2><p class="sub">Gracias por ayudar a que sea cada día más útil.</p><a class="wa" href="https://wa.me/5491121855359?text=Hola%20Zuka%2C%20tengo%20una%20sugerencia%20para%20Repunte%3A%20" target="_blank" rel="noopener">Enviar sugerencia</a></section>
 <p id="autor">© 2026 by Zuka</p>
 <p id="uso" class="sub"></p>
 </main>
@@ -174,7 +174,7 @@ function draw(){
  const cls=v=>v>=EVAC?'crit':v>=ALERTA?'warn':'';
  document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lugar));$('mia').hidden=!isla;
  $('lug').textContent=car?'Sensor de referencia: arroyo Carapachay':luj?'Sensor de referencia: San Fernando, río Luján':'Río Luján, puerto de San Fernando';
- $('nota').textContent=car?'Vista Caraguatá y Arias: lecturas del arroyo Carapachay expresadas en la escala de San Fernando, y pronóstico propio de esta app calculado a partir del pronóstico del INA para San Fernando. No es un pronóstico oficial.':luj?'Vista Luján y Circunvalación: lecturas y pronóstico del INA para San Fernando, corridos 30 minutos según la comparación con las lecturas diarias de Tigre. Es una estimación, no un pronóstico oficial.':'En los arroyos la creciente llega más tarde y con otra altura.';
+ $('nota').textContent=car?'Vista Caraguatá y Arias: lecturas del arroyo Carapachay expresadas en la escala de San Fernando, y pronóstico propio de Repunte calculado a partir del pronóstico del INA para San Fernando. No es un pronóstico oficial.':luj?'Vista Luján y Circunvalación: lecturas y pronóstico del INA para San Fernando, corridos 30 minutos según la comparación con las lecturas diarias de Tigre. Es una estimación, no un pronóstico oficial.':'En los arroyos la creciente llega más tarde y con otra altura.';
  $('ahora').textContent=car?'Ahora en Zona Caraguatá y Arias':luj?'Ahora en Zona Luján y Circunvalación':'Ahora en Zona San Fernando';$('sf').textContent='';
  $('agua').innerHTML=D.agua&&now-D.agua.t<12*H?`Agua: unos <b>${Math.round(D.agua.v)}°</b> <span class="sub">estimado para el Río de la Plata, a la salida del Delta</span>`:'';
  const cl=near((viento||[]).filter(q=>q.c!=null&&q.T!=null),now,H);
@@ -299,9 +299,9 @@ function imagen(){
    if(ver){ver=false;const g=y;dentro();const alto=y+16-a;y=g;ver=true;x.fillStyle='#ffe9cf';x.fillRect(P,a,W-2*P,alto)}dentro();y+=50}
   const col=(id,n,X)=>{const q=[...$(id).querySelectorAll('p')].map(p=>p.textContent.trim()),an=(W-2*P)/2-30;T(n+' '+(q[0]||'').replace(', hasta medianoche',''),38,{w:700,X,an});if(q.length<4){T(q[1]||'',36,{X,an});return}T('Máximo '+q[2],56,{w:700,X,an});T(q[3],36,{X,an});T(q[4],34,{col:'#52625f',X,an})};
   const a=y;col('hoy','Hoy',P);const b=y;y=a;col('man','Mañana',W/2+30);y=Math.max(y,b)+44;
-  T('Imagen creada el '+f(Date.now(),{weekday:'long',day:'numeric',month:'long'})+' a las '+hm(Date.now())+'. Los datos cambian: mirá los actuales en la app.',34,{w:600});
+  T('Imagen creada el '+f(Date.now(),{weekday:'long',day:'numeric',month:'long'})+' a las '+hm(Date.now())+'. Los datos cambian: mirá los actuales en este link:',34,{w:600});
   T(LINK.replace('https://',''),34,{col:'#1b5fb0'});y+=14;
-  T('Datos: INA y Open-Meteo. App no oficial'+(lugar==='sf'?'.':'; los valores de esta zona son estimados.')+' Emergencias: Prefectura 106, Defensa Civil 103.',30,{col:'#52625f'});
+  T('Datos: INA y Open-Meteo. Sitio no oficial'+(lugar==='sf'?'.':'; los valores de esta zona son estimados.')+' Emergencias: Prefectura 106, Defensa Civil 103.',30,{col:'#52625f'});
   T('Repunte © 2026 by Zuka',30,{col:'#52625f'});return y+P};
  c.width=W;c.height=Math.ceil(pintar(false));x.fillStyle='#fff';x.fillRect(0,0,W,c.height);pintar(true);
  return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(Error('imagen')),'image/png'))}

@@ -1,6 +1,6 @@
 # Repunte
 
-App web que muestra la altura del río, las próximas crecientes y bajantes, el viento y el tiempo en el Delta del Paraná (Caraguatá y canal Arias, río Luján y Circunvalación, y San Fernando).
+Aplicación web que muestra la altura del río, las próximas crecientes y bajantes, el viento y el tiempo en el Delta del Paraná (Caraguatá y canal Arias, río Luján y Circunvalación, y San Fernando).
 
 © 2026 by Zuka
 
@@ -21,4 +21,4 @@ Abrir `index.html` en un navegador con internet. No necesita instalación ni ser
 
 ## Importante
 
-No es una app oficial. Para navegar o ante una crecida, consultar los [avisos de Hidrografía Naval](https://www.hidro.gob.ar/oceanografia/pronostico.asp) y Defensa Civil (103).
+No es un sitio oficial. Para navegar o ante una crecida, consultar los [avisos de Hidrografía Naval](https://www.hidro.gob.ar/oceanografia/pronostico.asp) y Defensa Civil (103).
