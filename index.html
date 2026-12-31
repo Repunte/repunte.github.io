@@ -141,7 +141,7 @@ async function contar(){
  try{
   const hoy=new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'}).format(Date.now()),l=new Date(hoy+'T12:00Z');l.setUTCDate(l.getUTCDate()-(l.getUTCDay()+6)%7);
   const c={d:'d-'+hoy,s:'s-'+day(l),m:'m-'+hoy.slice(0,7)};let v=null;
-  if(location.hostname==='repunte.github.io')for(const k in c)if(localStorage['uso_'+k]!==c[k]){const x=await get(`${CONT}/hit/${ESP}/${c[k]}`);localStorage['uso_'+k]=c[k];if(k==='d')v=x.value}
+  if(['repunte.ar','repunte.github.io'].includes(location.hostname))for(const k in c)if(localStorage['uso_'+k]!==c[k]){const x=await get(`${CONT}/hit/${ESP}/${c[k]}`);localStorage['uso_'+k]=c[k];if(k==='d')v=x.value}
   v??=(await get(`${CONT}/get/${ESP}/${c.d}`)).value;
   $('uso').textContent=v>0?`Hoy la ${v===1?'usó 1 persona':`usaron ${v.toLocaleString('es-AR')} personas`}`:'';
  }catch{$('uso').textContent=''}
