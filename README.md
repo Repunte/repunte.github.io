@@ -14,7 +14,7 @@ Abrir `index.html` en un navegador con internet. No necesita instalación ni ser
 
 - Altura del río y pronóstico en San Fernando: [INA, Alerta Hidrológico](https://alerta.ina.gob.ar/a5/secciones?seriesId=52)
 - Viento, tiempo y temperatura estimada del agua: [Open-Meteo](https://open-meteo.com/)
-- Avisos de tormenta a muy corto plazo: [SMN](https://www.smn.gob.ar/), licencia CC BY 4.0. Los copia `.github/workflows/avisos.yml` a la rama `datos`.
+- Avisos de tormenta a muy corto plazo: [SMN](https://www.smn.gob.ar/), licencia CC BY 4.0. Los copia `.github/workflows/avisos.yml` a la rama `datos`. En prueba: todavía no se muestran en el sitio.
 - Contador de uso: [Abacus](https://abacus.jsn.cam). Cada dispositivo suma una vez por día, por semana y por mes, sin enviar datos personales.
 - Luján y Circunvalación: datos de San Fernando corridos 30 minutos, según la comparación con las lecturas diarias de Tigre.
 - Caraguatá y Arias: altura y pronóstico estimados a partir de San Fernando. El cálculo está en `herramientas/calibrar.py`. El sensor del arroyo Carapachay se muestra como referencia.
