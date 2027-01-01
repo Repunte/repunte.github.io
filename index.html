@@ -268,7 +268,7 @@ function horas(now){
  $('horas').innerHTML=h&&h+'<div class="key">'+[['sol','Sol'],['par','Sol y nubes'],['nub','Nublado'],['llu','Lluvia'],['noc','Noche despejada']].map(([c,t])=>`<span><i class="q ${c}"></i>${t}</span>`).join('')+'</div>'}
 function dias(r,now,cls){
  const clave=t=>f(t,{day:'numeric',month:'numeric'});
- [['hoy','Hoy',now],['man','Mañana',now+24*H]].forEach(([id,nom,d])=>{
+ [['hoy','Resto de hoy',now],['man','Mañana',now+24*H]].forEach(([id,nom,d])=>{
   const a=(r||[]).filter(p=>p.t>=now&&clave(p.t)===clave(d)),tit=`<h2>${nom}</h2><p class="sub">${dia(d)}${id==='hoy'?', hasta medianoche':''}</p>`;
   if(!a.length){$(id).innerHTML=tit+'<p>Sin pronóstico</p>';return}
   const M=a.reduce((x,y)=>y.main>x.main?y:x),m=extremos(r,now).find(e=>e.k==='Bajante'&&clave(e.t)===clave(d)),sig=r.find(p=>p.t>a.at(-1).t);
@@ -310,7 +310,7 @@ function mensaje(){
  const av=['status','sf','dif'].map(tx).filter(t=>t.startsWith('⚠')&&!t.includes('tu terreno')).map(t=>t.replace('tu zona','esta zona'));
  const max=(id,n)=>{const q=[...$(id).querySelectorAll('p')].map(p=>p.textContent.trim());return q.length<4?'':`${n}: máx. ${q[2]} ${q[3]}`};
  const h=tx('when').match(/(\S+ \d+) a las (\d\d:\d\d)/),t=tx('trend').replace(' cm por hora',' cm/h');
- return [`🌊 *${tx('ahora').replace(/^Ahora en /,'')}: ${tx('lvl')}* ${t}\n${[(lugar==='sf'?'Medido':'Estimado')+(h?` ${h[1]}, ${h[2]}`:''),max('hoy','Hoy'),max('man','Mañana'),...av].filter(Boolean).join('\n')}`,
+ return [`🌊 *${tx('ahora').replace(/^Ahora en /,'')}: ${tx('lvl')}* ${t}\n${[(lugar==='sf'?'Medido':'Estimado')+(h?` ${h[1]}, ${h[2]}`:''),max('hoy','Resto de hoy'),max('man','Mañana'),...av].filter(Boolean).join('\n')}`,
   `👉 Entrá a ver los datos actuales: ${LINK}`,
   '*Repunte* es un sitio gratuito que reúne en un solo lugar la información del río en el Delta: altura, pronóstico y clima, con datos del INA y accesos a las comunicaciones oficiales de Prefectura, Hidrografía Naval y el Servicio Meteorológico.',
   '¡Gracias por sumarte y ayudar a difundirlo! 🙌'].join('\n\n')}
