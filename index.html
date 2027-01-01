@@ -25,7 +25,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
 main{max-width:760px;margin:auto;padding:20px 16px 40px;display:grid;gap:14px}
 main>*{min-width:0}
-h1{font-size:1.15rem;margin:0}h2{font-size:1rem;margin:0 0 2px}
+h1{font-size:1.15rem;margin:0}h1 img{display:block;width:100%;max-width:560px;height:auto;margin:auto;border-radius:12px}h2{font-size:1rem;margin:0 0 2px}
 p{margin:0}.sub{color:var(--ink2);font-size:.875rem}
 header{display:flex;justify-content:space-between;align-items:center;gap:12px}
 button{font:inherit;font-size:.9rem;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px;cursor:pointer}
@@ -68,7 +68,8 @@ a{color:var(--water)}
 </head>
 <body>
 <main>
-<header><div><h1>Repunte</h1><p class="sub" id="lug"></p></div><button id="re">Actualizar</button></header>
+<h1><img src="tarjeta.png" width="1200" height="630" alt="Repunte. Altura del río, pronóstico y clima del Delta, gratis y en un solo lugar"></h1>
+<header><p class="sub" id="lug"></p><button id="re">Actualizar</button></header>
 <div class="tabs"><button data-l="car">Zona Caraguatá y Arias</button><button data-l="luj">Zona Luján y Circunvalación</button><button data-l="sf">Zona San Fernando</button></div>
 <p id="msg" role="status"></p>
 <section><h2 id="ahora">Ahora</h2><div class="fila"><div class="big" id="lvl">–</div><div id="clima"></div></div><p class="trend" id="trend">Cargando…</p><p class="sub" id="when"></p><p class="sub" id="sen"></p><p id="agua"></p><p class="status" id="status"></p><p id="sf"></p></section>
@@ -197,7 +198,7 @@ function draw(){
  const cl=near((viento||[]).filter(q=>q.c!=null&&q.T!=null),now,H);
  $('clima').innerHTML=cl?`<b>${Math.round(cl.T)}°</b>${icono(cl)} ${texto(cl)}<br><span>en el aire</span>`:'';
  dias(prono?.r,now,cls);tiempo(now);horas(now);$('dif').textContent='';
- const sc=car?D.car?.at(-1):null,ec=sc&&obs?interp(obs.map(o=>({t:o.t,main:o.v})),sc.t):null,sd=ec!=null&&Math.abs(sc.v-ec)>.3;
+ const sc=car?D.car?.at(-1):null,ec=sc&&obs?interp(obs.map(o=>({t:o.t,main:o.v})),sc.t-obs.at(-1).t<H?Math.min(sc.t,obs.at(-1).t):sc.t):null,sd=ec!=null&&Math.abs(sc.v-ec)>.3;
  $('sen').className=sd?'warn sub':'sub';$('sen').textContent=!sc?'':`Sensor del arroyo Carapachay: ${n(sc.v)} m, ${dia(sc.t)} a las ${hm(sc.t)}.`+(sd?` ⚠ No coincide con lo estimado para esa hora (${n(ec)} m): ${sc.v>ec?'después de una crecida, en algunos arroyos el agua puede tardar más en bajar':'tomá los dos valores con cuidado'}.`:'');
  $('medk').textContent=isla?'Estimado con lo medido':'Medido';
  const us=D.obs?.at(-1),pv=us&&D.prono&&now-us.t<3*H?interp(D.prono.r,us.t):null;
