@@ -302,9 +302,8 @@ verMarca();
 $('marca').oninput=e=>fijar(leer(e.target.value));
 $('marca').onblur=()=>{if(marca)$('marca').value=n(marca)};
 document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const v=Math.min(6,Math.max(.05,Math.round(((marca??2.4)*100)+ +b.dataset.d)/100));$('marca').value=n(v);fijar(v)});
-// Mensaje para WhatsApp: solo texto con el link, así la tarjeta (og:image) abre Repunte al tocarla. Con una imagen adjunta, al tocarla se abre la imagen
-// WhatsApp guarda la tarjeta de cada link: si se cambia tarjeta.png, cambiar también el número
-const LINK='https://repunte.ar/?w=1';
+// Mensaje para WhatsApp
+const LINK='https://repunte.ar/';
 function mensaje(){
  const tx=id=>$(id).textContent.trim();
  // la marca del terreno es personal: no va en el mensaje
@@ -312,14 +311,20 @@ function mensaje(){
  const max=(id,n)=>{const q=[...$(id).querySelectorAll('p')].map(p=>p.textContent.trim());return q.length<4?'':`${n}: máx. ${q[2]} ${q[3]}`};
  const h=tx('when').match(/(\S+ \d+) a las (\d\d:\d\d)/),t=tx('trend').replace(' cm por hora',' cm/h');
  return [`🌊 *${tx('ahora').replace(/^Ahora en /,'')}: ${tx('lvl')}* ${t}\n${[(lugar==='sf'?'Medido':'Estimado')+(h?` ${h[1]}, ${h[2]}`:''),max('hoy','Hoy'),max('man','Mañana'),...av].filter(Boolean).join('\n')}`,
+  `👉 Entrá a ver los datos actuales: ${LINK}`,
   '*Repunte* es un sitio gratuito que reúne en un solo lugar la información del río en el Delta: altura, pronóstico y clima, con datos del INA y accesos a las comunicaciones oficiales de Prefectura, Hidrografía Naval y el Servicio Meteorológico.',
-  '¡Gracias por sumarte y ayudar a difundirlo! 🙌','👉 Datos actuales:'].join('\n\n')}
-// En el celular se usa el menú Compartir con el link aparte: abriendo wa.me, WhatsApp de iPhone no arma la tarjeta con la imagen
+  '¡Gracias por sumarte y ayudar a difundirlo! 🙌'].join('\n\n')}
+// En el celular el logo va como foto con el mensaje debajo: WhatsApp de iPhone no arma la tarjeta del link. Se carga antes, porque el menú Compartir tiene que abrirse apenas se toca el botón
+let logo=null;
+const cargarLogo=()=>fetch('tarjeta.png').then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{logo=new File([b],'repunte.png',{type:'image/png'})}).catch(()=>{});
+cargarLogo();
 $('comp').onclick=async()=>{
  const m=$('cm');if(!/\d/.test($('lvl').textContent)){m.textContent='Todavía no hay datos para compartir.';return}
  m.textContent='';const t=mensaje();
- if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({text:t,url:LINK});return}catch(e){if(e.name==='AbortError')return}}
- const u='https://wa.me/?text='+encodeURIComponent(t+' '+LINK);
+ if(matchMedia('(pointer:coarse)').matches){
+  if(!logo)await cargarLogo();
+  if(logo&&navigator.canShare?.({files:[logo]})){try{await navigator.share({files:[logo],text:t});return}catch(e){if(e.name==='AbortError')return}}}
+ const u='https://wa.me/?text='+encodeURIComponent(t);
  if(!window.open(u,'_blank'))location.href=u};
 // La ubicación se pide solo en esta pantalla y después de que la persona acepta; es una lectura única, no queda activa. Repunte no la guarda; se le pasa a Google para dibujar el mapa
 let pedido=0;
