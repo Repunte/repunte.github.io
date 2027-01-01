@@ -10,8 +10,8 @@
 <meta name="description" content="Altura del río, pronóstico y clima del Delta, gratis y en un solo lugar.">
 <meta property="og:title" content="Repunte">
 <meta property="og:description" content="Altura del río, pronóstico y clima del Delta, gratis y en un solo lugar.">
-<meta property="og:url" content="https://repunte.ar/">
 <meta property="og:image" content="https://repunte.ar/tarjeta.png">
+<meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Repunte: altura del río, pronóstico y clima del Delta">
@@ -303,7 +303,8 @@ $('marca').oninput=e=>fijar(leer(e.target.value));
 $('marca').onblur=()=>{if(marca)$('marca').value=n(marca)};
 document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const v=Math.min(6,Math.max(.05,Math.round(((marca??2.4)*100)+ +b.dataset.d)/100));$('marca').value=n(v);fijar(v)});
 // Mensaje para WhatsApp: solo texto con el link, así la tarjeta (og:image) abre Repunte al tocarla. Con una imagen adjunta, al tocarla se abre la imagen
-const LINK='https://repunte.ar/';
+// WhatsApp guarda la tarjeta de cada link: si se cambia tarjeta.png, cambiar también el número
+const LINK='https://repunte.ar/?w=1';
 function mensaje(){
  const tx=id=>$(id).textContent.trim();
  // la marca del terreno es personal: no va en el mensaje
