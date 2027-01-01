@@ -7,6 +7,13 @@
 <meta name="theme-color" content="#f3f6f5">
 <meta name="author" content="Zuka">
 <title>Repunte</title>
+<meta name="description" content="Altura del río, pronóstico y clima del Delta, gratis y en un solo lugar.">
+<meta property="og:title" content="Repunte">
+<meta property="og:description" content="Altura del río, pronóstico y clima del Delta, gratis y en un solo lugar.">
+<meta property="og:url" content="https://repunte.ar/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Repunte">
+<meta property="og:locale" content="es_AR">
 <style>
 :root{--bg:#f3f6f5;--card:#fff;--ink:#14211f;--ink2:#52625f;--line:#dde5e3;--water:#2a78d6;--warn:#b26a00;--crit:#c62f2f;--good:#0b7a3b;--se:#b26a0022;--now:#14211f}
 @media(prefers-color-scheme:dark){:root{--bg:#101615;--card:#19211f;--ink:#eef4f2;--ink2:#a3b3af;--line:#2c3835;--water:#5b9ff0;--warn:#f0ab45;--crit:#ff7b72;--good:#58c884;--se:#f0ab4526;--now:#eef4f2}}
@@ -317,7 +324,13 @@ function imagen(){
 $('comp').onclick=async()=>{
  const m=$('cm');m.textContent='';
  if(!/\d/.test($('lvl').textContent)){m.textContent='Todavía no hay datos para compartir.';return}
- const txt=`${$('ahora').textContent}: ${$('lvl').textContent.trim()}. ${$('when').textContent.replace(/\.?$/,'.')} ${LINK}`;
+ const txt=`🌊 *${$('ahora').textContent}: ${$('lvl').textContent.trim()}.* ${$('when').textContent.replace(/\.?$/,'.')}
+
+*Repunte* es un sitio gratuito que reúne en un solo lugar la información del río en el Delta: altura, pronóstico y clima, con datos del INA y accesos a las comunicaciones oficiales de Prefectura, Hidrografía Naval y el Servicio Meteorológico.
+
+👉 ${LINK}
+
+¡Gracias por sumarte y ayudar a difundirlo! 🙌`;
  $('comp').disabled=true;
  try{
   const b=await imagen(),a=new File([b],'repunte.png',{type:'image/png'});
