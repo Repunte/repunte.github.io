@@ -38,7 +38,7 @@ section{background:var(--card);border:1px solid var(--line);border-radius:12px;p
 ul{list-style:none;margin:8px 0 0;padding:0}
 li{display:grid;grid-template-columns:5.6rem 1fr auto;gap:8px;padding:9px 0;border-top:1px solid var(--line);align-items:baseline}
 li:first-child{border:0}li b{font-variant-numeric:tabular-nums}
-.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tabs button{padding:10px 4px;font-size:.85rem;line-height:1.25}.tabs button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}@media(max-width:560px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}.tabs button{padding:10px 4px;font-size:.85rem;line-height:1.25}.tabs button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
 .aj{display:flex;gap:8px;margin:8px 0}.aj input{flex:1;min-width:0;text-align:center}.aj button{white-space:nowrap}input{font:inherit;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
 .hs{margin-top:16px}.hs h3{font-size:.95rem;margin:0 0 6px}.tira,.cel{display:grid}.tira{grid-template-columns:repeat(24,1fr);height:16px;border-radius:5px;overflow:hidden}.cel{grid-template-columns:repeat(8,1fr);text-align:center;font-size:.8rem}.cel b{display:block;font-size:1.25rem;font-weight:400}.cel span{color:var(--ink2)}
 .sol{background:#f5b82e}.par{background:#f3d98f}.nub{background:#9aa5a8}.llu{background:#2f7fd1}.noc{background:#34456b}
@@ -70,7 +70,7 @@ a{color:var(--water)}
 <main>
 <h1><img src="tarjeta.png" width="1200" height="630" alt="Repunte. Altura del río, pronóstico y clima del Delta, gratis y en un solo lugar"></h1>
 <header><p class="sub" id="lug"></p><button id="re">Actualizar</button></header>
-<div class="tabs"><button data-l="sf">Zona San Fernando</button><button data-l="luj">Zona Luján y Circunvalación</button><button data-l="car">Zona Caraguatá y Arias</button></div>
+<div class="tabs"><button data-l="sf">Zona San Fernando</button><button data-l="luj">Zona Luján y Circunvalación</button><button data-l="car">Zona Caraguatá y Arias</button><button data-l="cpy">Zona Carapachay</button></div>
 <p id="msg" role="status"></p>
 <section><h2 id="ahora">Ahora</h2><div class="fila"><div class="big" id="lvl">–</div><div id="clima"></div></div><p class="trend" id="trend">Cargando…</p><p class="sub" id="when"></p><p class="sub" id="sen"></p><p id="agua"></p><p class="status" id="status"></p><p id="sf"></p></section>
 <p id="dif" class="warn"></p>
@@ -108,7 +108,7 @@ const RET=H/2;
 if(location.hash.startsWith('#t=')){try{const t=JSON.parse(decodeURIComponent(location.hash.slice(3))),ok={lugar:/^(car|luj|sf)$/,marca:/^\d(\.\d+)?$/,marca_luj:/^\d(\.\d+)?$/,uso_d:/^d-[\d-]{10}$/,uso_s:/^s-[\d-]{10}$/,uso_m:/^m-[\d-]{7}$/};
  for(const k in ok)if(ok[k].test(t[k]??'')&&localStorage[k]==null)localStorage[k]=t[k]}catch{}history.replaceState(null,'',location.pathname)}
 // Abre en San Fernando, salvo que la persona ya haya elegido una zona o cargado la marca de su terreno
-let lugar='sf',marca=null;const KM=()=>lugar==='luj'?'marca_luj':'marca';try{lugar=localStorage.lugar||(localStorage.marca?'car':'sf');marca=parseFloat(localStorage[KM()])||null}catch{}
+let lugar='sf',marca=null;const KM=()=>lugar==='luj'?'marca_luj':lugar==='cpy'?'marca_cpy':'marca';try{lugar=localStorage.lugar||(localStorage.marca?'car':'sf');marca=parseFloat(localStorage[KM()])||null}catch{}
 const n=(v,d=2)=>v.toFixed(d).replace('.',',');
 const f=(t,o)=>new Intl.DateTimeFormat('es-AR',{timeZone:TZ,hourCycle:'h23',...o}).format(t);
 const hm=t=>f(t,{hour:'2-digit',minute:'2-digit'}),dia=t=>f(t,{weekday:'short',day:'numeric'});
@@ -131,6 +131,11 @@ function estimado(obs){if(!obs?.length)return null;
  const o=obs.map(q=>({t:q.t,main:q.v})),out=[],f=obs.at(-1).t;
  for(let k=80;k>=0;k--){const t=f-k*H/2;let v=W0;for(let i=0;i<W.length;i++){const x=interp(o,t-i*H);if(x==null){v=null;break}v+=W[i][0]*x+W[i][1]*Math.max(x-1.8,0)}if(v!=null)out.push({t,v})}
  return out.length?out:null}
+// Pronóstico para el arroyo Carapachay: parte de lo último que midió el sensor, se acerca de a poco al cálculo (9 horas) y no baja más rápido de lo que ese arroyo suele bajar a cada altura.
+// Con el agua sobre 1,90 m, el error a 6 horas pasó de 20 a 9 cm (octubre a diciembre de 2026, con las lecturas reales de San Fernando)
+const BAJ=[[1,.12],[1.6,.10],[2,.07],[2.3,.05]].map(([t,main])=>({t,main})),baja=v=>interp(BAJ,Math.min(2.3,Math.max(1,v)));
+function desdeSensor(z,u){const b=u&&interp(z,u.t);if(b==null)return z;let y=u.v,t=u.t;
+ return[{t,main:y,p05:y,p95:y},...z.filter(q=>q.t>u.t).map(q=>{const h=(q.t-t)/H;t=q.t;y=Math.max(q.main+(u.v-b)*Math.exp((u.t-t)/H/9),y-baja(y)*h);return{t,main:y,p05:y-(q.main-q.p05),p95:y+q.p95-q.main}})]}
 const SRC={
  obs:()=>serie(52),
  car:async()=>(await serie(3279)).map(o=>({t:o.t,v:o.v-CERO})),
@@ -178,33 +183,33 @@ function extremos(r,now){const out=[];
   if(u?.k!==k)out.push({k,...r[i]});else if(k==='Creciente'?v>u.main:v<u.main)out[out.length-1]={k,...r[i]}}
  return out}
 function draw(){
- const now=Date.now(),{viento}=D,car=lugar==='car',luj=lugar==='luj',isla=car||luj,obs=car?estimado(D.obs):luj?D.obs?.map(o=>({t:o.t+RET,v:o.v})):D.obs,last=obs?.at(-1);
- const zona=!D.prono?null:car?adentro(D.obs,D.prono.r):luj?D.prono.r.map(q=>({t:q.t+RET,main:q.main,p05:(q.p05??q.main)-.1,p95:(q.p95??q.main)+.1})):null,prono=D.prono&&{run:D.prono.run,r:zona||D.prono.r};
+ const now=Date.now(),{viento}=D,car=lugar==='car',luj=lugar==='luj',cpy=lugar==='cpy',calc=car||luj,isla=calc||cpy,obs=cpy?D.car:car?estimado(D.obs):luj?D.obs?.map(o=>({t:o.t+RET,v:o.v})):D.obs,last=obs?.at(-1);
+ const zona=!D.prono?null:cpy?desdeSensor(adentro(D.obs,D.prono.r),last):car?adentro(D.obs,D.prono.r):luj?D.prono.r.map(q=>({t:q.t+RET,main:q.main,p05:(q.p05??q.main)-.1,p95:(q.p95??q.main)+.1})):null,prono=D.prono&&{run:D.prono.run,r:zona||D.prono.r};
  const ALERTA=isla?marca??99:3,EVAC=isla?99:3.5,BAJA=isla?-9:.33,NIV=isla?'el nivel de tu terreno':'el nivel de alerta';
  const cls=v=>v>=EVAC?'crit':v>=ALERTA?'warn':'';
  document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lugar));$('mia').hidden=!isla;
- $('lug').textContent=isla?'Sensor de referencia: San Fernando, río Luján':'Río Luján, puerto de San Fernando';
- $('nota').textContent=car?'Vista Caraguatá y Arias: altura y pronóstico calculados por Repunte a partir de las lecturas y el pronóstico del INA para San Fernando. Es una estimación, no un pronóstico oficial. El sensor del arroyo Carapachay se muestra como referencia, en la misma escala.':luj?'Vista Luján y Circunvalación: lecturas y pronóstico del INA para San Fernando, corridos 30 minutos según la comparación con las lecturas diarias de Tigre. Es una estimación, no un pronóstico oficial.':'En los arroyos la creciente llega más tarde y con otra altura.';
- $('ahora').textContent=car?'Ahora en Zona Caraguatá y Arias':luj?'Ahora en Zona Luján y Circunvalación':'Ahora en Zona San Fernando';$('sf').textContent='';
+ $('lug').textContent=cpy?'Sensor de referencia: arroyo Carapachay':isla?'Sensor de referencia: San Fernando, río Luján':'Río Luján, puerto de San Fernando';
+ $('nota').textContent=cpy?'Vista Carapachay: lecturas del INA en el arroyo Carapachay, expresadas en la escala de San Fernando (93 cm menos que en la escala propia del sensor). El pronóstico lo calcula Repunte a partir del pronóstico del INA para San Fernando y de la última lectura; no es oficial.':car?'Vista Caraguatá y Arias: altura y pronóstico calculados por Repunte a partir de las lecturas y el pronóstico del INA para San Fernando. Es una estimación, no un pronóstico oficial. El sensor del arroyo Carapachay se muestra como referencia, en la misma escala.':luj?'Vista Luján y Circunvalación: lecturas y pronóstico del INA para San Fernando, corridos 30 minutos según la comparación con las lecturas diarias de Tigre. Es una estimación, no un pronóstico oficial.':'En los arroyos la creciente llega más tarde y con otra altura.';
+ $('ahora').textContent=cpy?'Ahora en Zona Carapachay':car?'Ahora en Zona Caraguatá y Arias':luj?'Ahora en Zona Luján y Circunvalación':'Ahora en Zona San Fernando';$('sf').textContent='';
  $('agua').innerHTML=D.agua&&now-D.agua.t<12*H?`Agua: unos <b>${Math.round(D.agua.v)}°</b> <span class="sub">estimado para el Río de la Plata, a la salida del Delta</span>`:'';
  const cl=near((viento||[]).filter(q=>q.c!=null&&q.T!=null),now,H);
  $('clima').innerHTML=cl?`<b>${Math.round(cl.T)}°</b>${icono(cl)} ${texto(cl)}<br><span>en el aire</span>`:'';
  dias(prono?.r,now,cls);tiempo(now);horas(now);$('dif').textContent='';
  const sc=car||lugar==='sf'?D.car?.at(-1):null,sa=sc&&D.car.find(o=>Math.abs(sc.t-H-o.t)<H/6),sv=sa?Math.round((sc.v-sa.v)*100):0,ec=car&&sc&&obs?interp(obs.map(o=>({t:o.t,main:o.v})),sc.t-obs.at(-1).t<H?Math.min(sc.t,obs.at(-1).t):sc.t):null,sd=ec!=null&&Math.abs(sc.v-ec)>.3;
  $('sen').className=sd?'warn sub':'sub';$('sen').textContent=!sc?'':`Sensor del arroyo Carapachay: ${n(sc.v)} m${sa?Math.abs(sv)<1?', estable':sv>0?', subiendo':', bajando':''}. Medido ${dia(sc.t)} a las ${hm(sc.t)}${car?'':', en la escala de San Fernando'}.`+(sd?` ⚠ No coincide con lo estimado para esa hora (${n(ec)} m): ${sc.v>ec?'después de una crecida, en algunos arroyos el agua puede tardar más en bajar':'tomá los dos valores con cuidado'}.`:'');
- $('medk').textContent=isla?'Estimado con lo medido':'Medido';
+ $('medk').textContent=calc?'Estimado con lo medido':'Medido';
  const us=D.obs?.at(-1),pv=us&&D.prono&&now-us.t<3*H?interp(D.prono.r,us.t):null;
  if(pv!=null&&Math.abs(us.v-pv)>=.25)$('dif').textContent=us.v>pv?`⚠ En San Fernando el río viene ${Math.round((us.v-pv)*100)} cm más alto de lo previsto. El máximo puede ser mayor o llegar antes.`:`En San Fernando el río viene ${Math.round((pv-us.v)*100)} cm más bajo de lo previsto.`;
  if(isla&&D.prono){const q=D.prono.r.filter(p=>p.t>now&&p.t<now+48*H);if(q.length){const m=q.reduce((a,b)=>b.main>a.main?b:a);
-  $('sf').className=m.main>=3?'warn':'sub';$('sf').textContent=`${m.main>=3?'⚠ ':''}En San Fernando se esperan ${n(m.main)} m, ${dia(m.t)} ${hm(m.t)}${m.main>=3.5?' (sobre evacuación)':m.main>=3?' (sobre alerta)':''}.${car&&m.main>VISTO?' Es una crecida poco común: lo previsto para tu zona es menos seguro.':''}`}}
+  $('sf').className=m.main>=3?'warn':'sub';$('sf').textContent=`${m.main>=3?'⚠ ':''}En San Fernando se esperan ${n(m.main)} m, ${dia(m.t)} ${hm(m.t)}${m.main>=3.5?' (sobre evacuación)':m.main>=3?' (sobre alerta)':''}.${(car||cpy)&&m.main>VISTO?' Es una crecida poco común: lo previsto para tu zona es menos seguro.':''}`}}
  if(last){
-  const age=(now-last.t)/6e4,ref=obs.filter(o=>o.t<=last.t-45*6e4&&o.t>=last.t-120*6e4).at(-1);
+  const age=(now-last.t)/6e4,viejo=cpy?180:120,ref=obs.filter(o=>o.t<=last.t-45*6e4&&o.t>=last.t-120*6e4).at(-1);
   $('lvl').innerHTML=`${n(last.v)} <small>m</small>`;$('lvl').className='big '+cls(last.v);
   if(ref){const s=(last.v-ref.v)/((last.t-ref.t)/H);$('trend').textContent=Math.abs(s)<.02?'→ Estable':`${s>0?'↑ Subiendo':'↓ Bajando'} ${Math.round(Math.abs(s)*100)} cm por hora`}
   else $('trend').textContent='';
-  const tm=last.t-(luj?RET:0);$('when').textContent=`${isla?'Estimado con la lectura de San Fernando del':'Medido'} ${dia(tm)} a las ${hm(tm)}`+(age>120?`. Atención: hace ${Math.round(age/60)} horas que no hay lecturas nuevas.`:'');
-  $('when').className=age>120?'warn sub':'sub';
- }else $('trend').textContent='Sin datos de altura';
+  const tm=last.t-(luj?RET:0);$('when').textContent=`${calc?'Estimado con la lectura de San Fernando del':'Medido'} ${dia(tm)} a las ${hm(tm)}`+(age>viejo?`. Atención: hace ${Math.round(age/60)} horas que no hay lecturas nuevas.`:'');
+  $('when').className=age>viejo?'warn sub':'sub';
+ }else{$('lvl').textContent='—';$('lvl').className='big';$('when').textContent='';$('trend').textContent='Sin datos de altura'}
  const fut=(prono?.r||[]).filter(p=>p.t>now);
  if(fut.length){
   const s=fut.filter(p=>p.t<now+48*H),mx=s.reduce((a,b)=>b.main>a.main?b:a,s[0]||fut[0]),hi=Math.max(...s.map(p=>p.p95??p.main)),lo=s.reduce((a,b)=>b.main<a.main?b:a,s[0]||fut[0]);
@@ -229,7 +234,7 @@ function draw(){
    let h='';if(p[0]?.p95!=null)h+=`<path d="M${p.map(q=>s.x(q.t)+' '+s.y(q.p95)).join('L')}L${[...p].reverse().map(q=>s.x(q.t)+' '+s.y(q.p05)).join('L')}Z" fill="var(--water)" opacity=".18"/>`;
    for(const[v,c,l]of[[ALERTA,'warn',isla?'Mi terreno '+n(ALERTA):'Alerta 3,0'],[EVAC,'crit','Evacuación 3,5']])if(v<=top)h+=`<line x1="${s.l}" x2="${s.r}" y1="${s.y(v)}" y2="${s.y(v)}" stroke="var(--${c})"/><text x="${s.r}" y="${s.y(v)-4}" text-anchor="end">${l}</text>`;
    return h+s.line(p,'main','stroke-dasharray="5 4"')+s.line(o,'v','')},
-   t=>{const a=near(o,t,H),b=near(p,t,H);return[a&&`${isla?'Estimado':'Medido'} ${n(a.v)} m`,b&&`Pronóstico ${n(b.main)} m`]});
+   t=>{const a=near(o,t,H),b=near(p,t,H);return[a&&`${calc?'Estimado':'Medido'} ${n(a.v)} m`,b&&`Pronóstico ${n(b.main)} m`]});
  }
  if(w.length){
   const c=near(viento,now,H);$('wnow').textContent=c?`Ahora del ${rumbo(c.d)} a ${Math.round(c.v)}, ráfagas de ${Math.round(c.g??c.v)}`:'';
@@ -302,7 +307,7 @@ function mensaje(){
  const av=['status','sf','dif'].map(tx).filter(t=>t.startsWith('⚠')&&!t.includes('tu terreno')).map(t=>t.replace('tu zona','esta zona'));
  const max=(id,n)=>{const q=[...$(id).querySelectorAll('p')].map(p=>p.textContent.trim());return q.length<4?'':`${n}: máx. ${q[2]} ${q[3]}`};
  const h=tx('when').match(/(\S+ \d+) a las (\d\d:\d\d)/),t=tx('trend').replace(' cm por hora',' cm/h');
- return [`🌊 *${tx('ahora').replace(/^Ahora en /,'')}: ${tx('lvl')}* ${t}\n${[(lugar==='sf'?'Medido':'Estimado')+(h?` ${h[1]}, ${h[2]}`:''),max('hoy','Resto de hoy'),max('man','Mañana'),...av].filter(Boolean).join('\n')}`,
+ return [`🌊 *${tx('ahora').replace(/^Ahora en /,'')}: ${tx('lvl')}* ${t}\n${[(/^Medido/.test(tx('when'))?'Medido':'Estimado')+(h?` ${h[1]}, ${h[2]}`:''),max('hoy','Resto de hoy'),max('man','Mañana'),...av].filter(Boolean).join('\n')}`,
   `👉 Entrá a ver los datos actuales: ${LINK}`,
   '*Repunte* es un sitio gratuito que reúne en un solo lugar la información del río en el Delta: altura, pronóstico y clima, con datos del INA y accesos a las comunicaciones oficiales de Prefectura, Hidrografía Naval y el Servicio Meteorológico.',
   '¡Gracias por sumarte y ayudar a difundirlo! 🙌'].join('\n\n')}
