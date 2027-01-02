@@ -190,8 +190,8 @@ function draw(){
  const cl=near((viento||[]).filter(q=>q.c!=null&&q.T!=null),now,H);
  $('clima').innerHTML=cl?`<b>${Math.round(cl.T)}°</b>${icono(cl)} ${texto(cl)}<br><span>en el aire</span>`:'';
  dias(prono?.r,now,cls);tiempo(now);horas(now);$('dif').textContent='';
- const sc=car?D.car?.at(-1):null,ec=sc&&obs?interp(obs.map(o=>({t:o.t,main:o.v})),sc.t-obs.at(-1).t<H?Math.min(sc.t,obs.at(-1).t):sc.t):null,sd=ec!=null&&Math.abs(sc.v-ec)>.3;
- $('sen').className=sd?'warn sub':'sub';$('sen').textContent=!sc?'':`Sensor del arroyo Carapachay: ${n(sc.v)} m, ${dia(sc.t)} a las ${hm(sc.t)}.`+(sd?` ⚠ No coincide con lo estimado para esa hora (${n(ec)} m): ${sc.v>ec?'después de una crecida, en algunos arroyos el agua puede tardar más en bajar':'tomá los dos valores con cuidado'}.`:'');
+ const sc=car||lugar==='sf'?D.car?.at(-1):null,sa=sc&&D.car.find(o=>Math.abs(sc.t-H-o.t)<H/6),sv=sa?Math.round((sc.v-sa.v)*100):0,ec=car&&sc&&obs?interp(obs.map(o=>({t:o.t,main:o.v})),sc.t-obs.at(-1).t<H?Math.min(sc.t,obs.at(-1).t):sc.t):null,sd=ec!=null&&Math.abs(sc.v-ec)>.3;
+ $('sen').className=sd?'warn sub':'sub';$('sen').textContent=!sc?'':`Sensor del arroyo Carapachay: ${n(sc.v)} m${sa?Math.abs(sv)<1?', estable':sv>0?', subiendo':', bajando':''}. Medido ${dia(sc.t)} a las ${hm(sc.t)}${car?'':', en la escala de San Fernando'}.`+(sd?` ⚠ No coincide con lo estimado para esa hora (${n(ec)} m): ${sc.v>ec?'después de una crecida, en algunos arroyos el agua puede tardar más en bajar':'tomá los dos valores con cuidado'}.`:'');
  $('medk').textContent=isla?'Estimado con lo medido':'Medido';
  const us=D.obs?.at(-1),pv=us&&D.prono&&now-us.t<3*H?interp(D.prono.r,us.t):null;
  if(pv!=null&&Math.abs(us.v-pv)>=.25)$('dif').textContent=us.v>pv?`⚠ En San Fernando el río viene ${Math.round((us.v-pv)*100)} cm más alto de lo previsto. El máximo puede ser mayor o llegar antes.`:`En San Fernando el río viene ${Math.round((pv-us.v)*100)} cm más bajo de lo previsto.`;
