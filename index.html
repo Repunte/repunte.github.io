@@ -128,7 +128,8 @@ function adentro(obs,r,W0_=W0,W_=W){ // pronóstico para la zona: medido en San 
   for(const k in S){let v=W0_;for(let i=0;i<W_.length;i++){const x=S[k][t-i*H];if(x==null){v=null;break}v+=W_[i][0]*x+W_[i][1]*Math.max(x-1.8,0)}q[k]=v}
   if(q.main==null||q.p05==null||q.p95==null)continue;const lo=Math.min(q.main,q.p05,q.p95)-.1,hi=Math.max(q.main,q.p05,q.p95)+.1;q.p05=lo;q.p95=hi;out.push(q)}
  return out}
-// Altura actual estimada para Caraguatá y Arias: el mismo cálculo, solo con lecturas de San Fernando. El sensor de Carapachay baja mucho más lento que la zona después de una crecida
+// Respaldo para Caraguatá y Arias cuando el sensor de Carapachay no informa: el mismo cálculo, solo con lecturas de San Fernando.
+// La zona usa ese sensor porque los niveles observados el 1 y 2/1/2027 lo siguieron mucho mejor que al cálculo (bajó unos 20 cm; el cálculo daba 70)
 function estimado(obs){if(!obs?.length)return null;
  const o=obs.map(q=>({t:q.t,main:q.v})),out=[],f=obs.at(-1).t;
  for(let k=80;k>=0;k--){const t=f-k*H/2;let v=W0;for(let i=0;i<W.length;i++){const x=interp(o,t-i*H);if(x==null){v=null;break}v+=W[i][0]*x+W[i][1]*Math.max(x-1.8,0)}if(v!=null)out.push({t,v})}
@@ -191,19 +192,19 @@ function extremos(r,now){const out=[];
   if(u?.k!==k)out.push({k,...r[i]});else if(k==='Creciente'?v>u.main:v<u.main)out[out.length-1]={k,...r[i]}}
  return out}
 function draw(){
- const now=Date.now(),{viento}=D,car=lugar==='car',luj=lugar==='luj',cpy=lugar==='cpy',pal=lugar==='pal',calc=car||luj,isla=calc||cpy||pal,obs=pal?D.pal:cpy?D.car:car?estimado(D.obs):luj?D.obs?.map(o=>({t:o.t+RET,v:o.v})):D.obs,last=obs?.at(-1);
- const zona=!D.prono?null:pal?conSensor(adentro(D.obs,D.prono.r,P0,P),obs):cpy?desdeSensor(adentro(D.obs,D.prono.r),last):car?adentro(D.obs,D.prono.r):luj?D.prono.r.map(q=>({t:q.t+RET,main:q.main,p05:(q.p05??q.main)-.1,p95:(q.p95??q.main)+.1})):null,prono=D.prono&&{run:D.prono.run,r:zona||D.prono.r};
+ const now=Date.now(),{viento}=D,car=lugar==='car',luj=lugar==='luj',cpy=lugar==='cpy',pal=lugar==='pal',calc=car||luj,porSen=car&&D.car?.length>0&&now-D.car.at(-1).t<6*H,isla=calc||cpy||pal,obs=pal?D.pal:cpy?D.car:car?(porSen?D.car:estimado(D.obs)):luj?D.obs?.map(o=>({t:o.t+RET,v:o.v})):D.obs,last=obs?.at(-1);
+ const zona=!D.prono?null:pal?conSensor(adentro(D.obs,D.prono.r,P0,P),obs):cpy||porSen?desdeSensor(adentro(D.obs,D.prono.r),last):car?adentro(D.obs,D.prono.r):luj?D.prono.r.map(q=>({t:q.t+RET,main:q.main,p05:(q.p05??q.main)-.1,p95:(q.p95??q.main)+.1})):null,prono=D.prono&&{run:D.prono.run,r:zona||D.prono.r};
  const ALERTA=isla?marca??99:3,EVAC=isla?99:3.5,BAJA=isla?-9:.33,NIV=isla?'el nivel de tu terreno':'el nivel de alerta';
  const cls=v=>v>=EVAC?'crit':v>=ALERTA?'warn':'';
  document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lugar));$('mia').hidden=!isla;
- $('lug').textContent=pal?'Sensor de referencia: Paraná de las Palmas':cpy?'Sensor de referencia: arroyo Carapachay':isla?'Sensor de referencia: San Fernando, río Luján':'Río Luján, puerto de San Fernando';
- $('nota').textContent=pal?'Vista Paraná de las Palmas y Canal Onda: lecturas del INA en el Paraná de las Palmas, en la escala de San Fernando. Dentro del canal el agua puede llegar más tarde y con otra altura. A fines de diciembre de 2026 el sensor empezó a marcar unos 17 cm más de lo esperado; no sabemos si es el río o el aparato. El pronóstico lo calcula Repunte a partir del pronóstico del INA para San Fernando y de las últimas lecturas; no es oficial.':cpy?'Vista Carapachay: lecturas del INA en el arroyo Carapachay, expresadas en la escala de San Fernando (93 cm menos que en la escala propia del sensor). El pronóstico lo calcula Repunte a partir del pronóstico del INA para San Fernando y de la última lectura; no es oficial.':car?'Vista Caraguatá y Arias: altura y pronóstico calculados por Repunte a partir de las lecturas y el pronóstico del INA para San Fernando. Es una estimación, no un pronóstico oficial. El sensor del arroyo Carapachay se muestra como referencia, en la misma escala.':luj?'Vista Luján y Circunvalación: lecturas y pronóstico del INA para San Fernando, corridos 30 minutos según la comparación con las lecturas diarias de Tigre. Es una estimación, no un pronóstico oficial.':'En los arroyos la creciente llega más tarde y con otra altura.';
+ $('lug').textContent=pal?'Sensor de referencia: Paraná de las Palmas':cpy||porSen?'Sensor de referencia: arroyo Carapachay':isla?'Sensor de referencia: San Fernando, río Luján':'Río Luján, puerto de San Fernando';
+ $('nota').textContent=pal?'Vista Paraná de las Palmas y Canal Onda: lecturas del INA en el Paraná de las Palmas, en la escala de San Fernando. Dentro del canal el agua puede llegar más tarde y con otra altura. A fines de diciembre de 2026 el sensor empezó a marcar unos 17 cm más de lo esperado; no sabemos si es el río o el aparato. El pronóstico lo calcula Repunte a partir del pronóstico del INA para San Fernando y de las últimas lecturas; no es oficial.':cpy?'Vista Carapachay: lecturas del INA en el arroyo Carapachay, expresadas en la escala de San Fernando (93 cm menos que en la escala propia del sensor). El pronóstico lo calcula Repunte a partir del pronóstico del INA para San Fernando y de la última lectura; no es oficial.':car?'Vista Caraguatá y Arias: altura estimada con el sensor del INA en el arroyo Carapachay, en la escala de San Fernando. Si ese sensor no informa, se calcula con las lecturas de San Fernando. El pronóstico lo calcula Repunte a partir del pronóstico del INA para San Fernando. Es una estimación, no un pronóstico oficial.':luj?'Vista Luján y Circunvalación: lecturas y pronóstico del INA para San Fernando, corridos 30 minutos según la comparación con las lecturas diarias de Tigre. Es una estimación, no un pronóstico oficial.':'En los arroyos la creciente llega más tarde y con otra altura.';
  $('ahora').textContent=pal?'Ahora en Zona Paraná de las Palmas y Canal Onda':cpy?'Ahora en Zona Carapachay':car?'Ahora en Zona Caraguatá y Arias':luj?'Ahora en Zona Luján y Circunvalación':'Ahora en Zona San Fernando';$('sf').textContent='';
  $('agua').innerHTML=D.agua&&now-D.agua.t<12*H?`Agua: unos <b>${Math.round(D.agua.v)}°</b> <span class="sub">estimado para el Río de la Plata, a la salida del Delta</span>`:'';
  const cl=near((viento||[]).filter(q=>q.c!=null&&q.T!=null),now,H);
  $('clima').innerHTML=cl?`<b>${Math.round(cl.T)}°</b>${icono(cl)} ${texto(cl)}<br><span>en el aire</span>`:'';
  dias(prono?.r,now,cls);tiempo(now);horas(now);$('dif').textContent='';
- const sc=car||lugar==='sf'?D.car?.at(-1):null,sa=sc&&D.car.find(o=>Math.abs(sc.t-H-o.t)<H/6),sv=sa?Math.round((sc.v-sa.v)*100):0,ec=car&&sc&&obs?interp(obs.map(o=>({t:o.t,main:o.v})),sc.t-obs.at(-1).t<H?Math.min(sc.t,obs.at(-1).t):sc.t):null,sd=ec!=null&&Math.abs(sc.v-ec)>.3;
+ const sc=(car&&!porSen)||lugar==='sf'?D.car?.at(-1):null,sa=sc&&D.car.find(o=>Math.abs(sc.t-H-o.t)<H/6),sv=sa?Math.round((sc.v-sa.v)*100):0,ec=car&&sc&&obs?interp(obs.map(o=>({t:o.t,main:o.v})),sc.t-obs.at(-1).t<H?Math.min(sc.t,obs.at(-1).t):sc.t):null,sd=ec!=null&&Math.abs(sc.v-ec)>.3;
  $('sen').className=sd?'warn sub':'sub';$('sen').textContent=!sc?'':`Sensor del arroyo Carapachay: ${n(sc.v)} m${sa?Math.abs(sv)<1?', estable':sv>0?', subiendo':', bajando':''}. Medido ${dia(sc.t)} a las ${hm(sc.t)}${car?'':', en la escala de San Fernando'}.`+(sd?` ⚠ No coincide con lo estimado para esa hora (${n(ec)} m): ${sc.v>ec?'después de una crecida, en algunos arroyos el agua puede tardar más en bajar':'tomá los dos valores con cuidado'}.`:'');
  $('medk').textContent=calc?'Estimado con lo medido':'Medido';
  const us=D.obs?.at(-1),pv=us&&D.prono&&now-us.t<3*H?interp(D.prono.r,us.t):null;
@@ -211,11 +212,11 @@ function draw(){
  if(isla&&D.prono){const q=D.prono.r.filter(p=>p.t>now&&p.t<now+48*H);if(q.length){const m=q.reduce((a,b)=>b.main>a.main?b:a);
   $('sf').className=m.main>=3?'warn':'sub';$('sf').textContent=`${m.main>=3?'⚠ ':''}En San Fernando se esperan ${n(m.main)} m, ${dia(m.t)} ${hm(m.t)}${m.main>=3.5?' (sobre evacuación)':m.main>=3?' (sobre alerta)':''}.${(car||cpy||pal)&&m.main>VISTO?' Es una crecida poco común: lo previsto para tu zona es menos seguro.':''}`}}
  if(last){
-  const age=(now-last.t)/6e4,viejo=cpy||pal?180:120,ref=obs.filter(o=>o.t<=last.t-45*6e4&&o.t>=last.t-120*6e4).at(-1);
+  const age=(now-last.t)/6e4,viejo=cpy||pal||porSen?180:120,ref=obs.filter(o=>o.t<=last.t-45*6e4&&o.t>=last.t-120*6e4).at(-1);
   $('lvl').innerHTML=`${n(last.v)} <small>m</small>`;$('lvl').className='big '+cls(last.v);
   if(ref){const s=(last.v-ref.v)/((last.t-ref.t)/H);$('trend').textContent=Math.abs(s)<.02?'→ Estable':`${s>0?'↑ Subiendo':'↓ Bajando'} ${Math.round(Math.abs(s)*100)} cm por hora`}
   else $('trend').textContent='';
-  const tm=last.t-(luj?RET:0);$('when').textContent=`${calc?'Estimado con la lectura de San Fernando del':'Medido'} ${dia(tm)} a las ${hm(tm)}`+(age>viejo?`. Atención: hace ${Math.round(age/60)} horas que no hay lecturas nuevas.`:'');
+  const tm=last.t-(luj?RET:0);$('when').textContent=`${porSen?'Estimado con el sensor del arroyo Carapachay del':calc?'Estimado con la lectura de San Fernando del':'Medido'} ${dia(tm)} a las ${hm(tm)}`+(age>viejo?`. Atención: hace ${Math.round(age/60)} horas que no hay lecturas nuevas.`:'');
   $('when').className=age>viejo?'warn sub':'sub';
  }else{$('lvl').textContent='—';$('lvl').className='big';$('when').textContent='';$('trend').textContent='Sin datos de altura'}
  const fut=(prono?.r||[]).filter(p=>p.t>now);
